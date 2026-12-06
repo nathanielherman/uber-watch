@@ -34,7 +34,7 @@ struct StatusView: View {
         .task {
             while !Task.isCancelled {
                 await refresh()
-                try? await Task.sleep(nanoseconds: 10_000_000_000)
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
             }
         }
         .confirmationDialog("Cancel this ride? Uber may charge a fee.", isPresented: $confirmCancel, titleVisibility: .visible) {
