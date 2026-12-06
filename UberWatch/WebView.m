@@ -73,10 +73,10 @@ BOOL UberWebViewOpen(NSURL *url, void (^onClose)(NSArray<NSHTTPCookie *> *cookie
     objc_setAssociatedObject(controller, &closerKey, closer, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     id button = ((id (*)(id, SEL, NSInteger))objc_msgSend)(Button, SEL_("buttonWithType:"), 1);
     ((void (*)(id, SEL, id, NSUInteger))objc_msgSend)(button, SEL_("setTitle:forState:"), @"✕", 0);
-    ((void (*)(id, SEL, CGRect))objc_msgSend)(button, SEL_("setFrame:"), CGRectMake(4, 4, 34, 34));
+    ((void (*)(id, SEL, CGRect))objc_msgSend)(button, SEL_("setFrame:"), CGRectMake(CGRectGetMidX(bounds) - 14, 2, 28, 28));
     id white = ((id (*)(id, SEL, CGFloat, CGFloat))objc_msgSend)(NSClassFromString(@"UIColor"), SEL_("colorWithWhite:alpha:"), 0, 0.6);
     [button setValue:white forKey:@"backgroundColor"];
-    [[button valueForKey:@"layer"] setValue:@17 forKey:@"cornerRadius"];
+    [[button valueForKey:@"layer"] setValue:@14 forKey:@"cornerRadius"];
     ((void (*)(id, SEL, id, SEL, NSUInteger))objc_msgSend)(button, SEL_("addTarget:action:forControlEvents:"), closer, @selector(close), 1 << 6);
     ((void (*)(id, SEL, id))objc_msgSend)(view, SEL_("addSubview:"), button);
 

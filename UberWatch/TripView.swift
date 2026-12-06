@@ -30,10 +30,12 @@ struct TripView: View {
                 }
                 Button("Trip status") { showTrip = true }
             }
-            Button("Open in browser") { Browser.open(pickup: pickup ?? currentLocation, dropoff: dropoff) }
-                .font(.footnote)
             if store.session != nil { NavigationLink("Uber sign-in") { SignInView() }.font(.footnote) }
         }
+        // The browser is the backup: offered after repeated API failures, otherwise reached by a long press here.
+        .simultaneousGesture(LongPressGesture(minimumDuration: 1).onEnded { _ in
+            Browser.open(pickup: pickup ?? currentLocation, dropoff: dropoff)
+        })
         .navigationTitle("Ride")
         .navigationDestination(isPresented: $showTrip) { StatusView() }
         .onChange(of: pickup ?? currentLocation, initial: true) { _, place in Failures.shared.pickup = place }

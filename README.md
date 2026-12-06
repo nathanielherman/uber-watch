@@ -12,8 +12,8 @@ its site.
 - Ride options with prices, a confirmation before booking, live trip status and cancel.
 - Before booking it checks for an active trip and re-quotes; a higher price is shown for a new confirmation. A booking
   or cancellation whose outcome is unknown is never retried.
-- After 3 failed API calls in a row it offers to open Uber's web app with the trip prefilled. "Open in browser" is
-  always there.
+- After 3 failed API calls in a row it offers to open Uber's web app with the trip prefilled. A long press on the
+  Ride screen opens it at any time.
 - The browser is a full-screen `WKWebView`. WebKit ships on watchOS but is not in the SDK, so `WebView.m` looks the
   classes up at runtime (private API: fine for a personal build, not for the App Store). If that fails it falls back to
   `ASWebAuthenticationSession`, which blocks cross-origin iframes, so Uber's checkout cannot complete there.
