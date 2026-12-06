@@ -41,6 +41,18 @@ static id TopController(void) {
     return controller;
 }
 
+/// An alert that was just answered is still on screen for a moment and cannot present anything, so wait for it to go.
+static void Present(id controller, int attempt) {
+    id presenter = TopController();
+    if ([[presenter valueForKey:@"isBeingDismissed"] boolValue] && attempt < 20) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 10), dispatch_get_main_queue(), ^{
+            Present(controller, attempt + 1);
+        });
+        return;
+    }
+    ((void (*)(id, SEL, id, BOOL, id))objc_msgSend)(presenter, SEL_("presentViewController:animated:completion:"), controller, YES, nil);
+}
+
 BOOL UberWebViewOpen(NSURL *url, void (^onClose)(NSArray<NSHTTPCookie *> *cookies)) {
     dlopen("/System/Library/Frameworks/WebKit.framework/WebKit", RTLD_NOW);
     Class WebView = NSClassFromString(@"WKWebView"), Config = NSClassFromString(@"WKWebViewConfiguration");
@@ -85,6 +97,6 @@ BOOL UberWebViewOpen(NSURL *url, void (^onClose)(NSArray<NSHTTPCookie *> *cookie
     ((id (*)(id, SEL, id))objc_msgSend)(web, SEL_("loadRequest:"), [NSURLRequest requestWithURL:url]);
 
     ((void (*)(id, SEL, NSInteger))objc_msgSend)(controller, SEL_("setModalPresentationStyle:"), 0);
-    ((void (*)(id, SEL, id, BOOL, id))objc_msgSend)(presenter, SEL_("presentViewController:animated:completion:"), controller, YES, nil);
+    Present(controller, 0);
     return YES;
 }
