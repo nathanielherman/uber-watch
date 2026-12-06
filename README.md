@@ -12,15 +12,21 @@ its site.
 - Ride options with prices, a confirmation before booking, live trip status and cancel.
 - Before booking it checks for an active trip and re-quotes; a higher price is shown for a new confirmation. A booking
   or cancellation whose outcome is unknown is never retried.
-- After 3 failed API calls in a row it offers to open Uber's web app with the trip prefilled, in
-  `ASWebAuthenticationSession` (the only web surface watchOS gives third-party apps). "Open in browser" is always there.
+- After 3 failed API calls in a row it offers to open Uber's web app with the trip prefilled. "Open in browser" is
+  always there.
+- The browser is a full-screen `WKWebView`. WebKit ships on watchOS but is not in the SDK, so `WebView.m` looks the
+  classes up at runtime (private API: fine for a personal build, not for the App Store). If that fails it falls back to
+  `ASWebAuthenticationSession`, which blocks cross-origin iframes, so Uber's checkout cannot complete there.
 
 ## Sign in
 
-The app cannot read cookies from Uber's sign-in page, so paste them once: sign in at `m.uber.com` in a desktop browser,
-open DevTools > Application > Cookies, and copy the values of `sid` and `csid`. In the watch app open "Sign in to
-Uber" and enter `sid=<value>; csid=<value>` (use the iPhone keyboard prompt to paste). They are kept in the watch
-Keychain. Treat them like a password.
+Open "Sign in to Uber" > "Sign in on Uber's site" and log in. The in-app browser keeps its own cookies, and when it is
+closed the app copies `sid` and `csid` from it into the watch Keychain for the native client. The browser needs this
+full login: `sid` and `csid` alone are not enough for the payments.uber.com frame that web checkout uses.
+
+Alternatively paste the two cookies: sign in at `m.uber.com` in a desktop browser, copy the values of `sid` and `csid`
+from DevTools > Application > Cookies, and enter `sid=<value>; csid=<value>` on the same screen. This signs in the
+native client only. Treat the cookies like a password.
 
 ## Tests
 

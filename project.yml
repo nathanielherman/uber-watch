@@ -20,4 +20,5 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Ride
         INFOPLIST_KEY_WKApplication: YES
         INFOPLIST_KEY_WKWatchOnly: YES
+        SWIFT_OBJC_BRIDGING_HEADER: UberWatch/Bridging.h
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Used as your pickup location and to rank address suggestions.

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Uber's sign-in page cannot hand its session to the app, so the session cookies are pasted in once.
+/// Signing in on Uber's site in the in-app browser also signs in the app. Pasting the session cookies is the fallback.
 struct SignInView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var store = SessionStore.shared
@@ -9,7 +9,11 @@ struct SignInView: View {
 
     var body: some View {
         List {
-            Text("Sign in at m.uber.com on a computer, copy the sid and csid cookies, and paste them here as\nsid=…; csid=…")
+            Button("Sign in on Uber's site") {
+                Browser.open(URL(string: "https://m.uber.com/")!)
+                dismiss()
+            }
+            Text("Or sign in at m.uber.com on a computer, copy the sid and csid cookies, and paste them here as\nsid=…; csid=…")
                 .font(.footnote).foregroundStyle(.secondary)
             TextField("sid=…; csid=…", text: $text)
                 .textInputAutocapitalization(.never)
