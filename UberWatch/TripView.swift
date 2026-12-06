@@ -33,7 +33,7 @@ struct TripView: View {
             if store.session != nil { NavigationLink("Uber sign-in") { SignInView() }.font(.footnote) }
         }
         // The browser is the backup: offered after repeated API failures, otherwise reached by a long press here.
-        .simultaneousGesture(LongPressGesture(minimumDuration: 1).onEnded { _ in
+        .simultaneousGesture(LongPressGesture(minimumDuration: 3).onEnded { _ in
             Browser.open(pickup: pickup ?? currentLocation, dropoff: dropoff)
         })
         .navigationTitle("Ride")
