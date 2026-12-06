@@ -1,11 +1,11 @@
-import AuthenticationServices
 import SwiftUI
 
 struct TripView: View {
     @State private var pickup: Place?
     @State private var dropoff: Place?
+    @State private var showTrip = false
     @ObservedObject private var locator = Locator.shared
-    @State private var session: ASWebAuthenticationSession?
+    @ObservedObject private var store = SessionStore.shared
 
     var body: some View {
         List {
@@ -19,17 +19,25 @@ struct TripView: View {
             } label: {
                 field("Destination", dropoff?.title ?? "Where to?", "mappin.circle.fill", .red)
             }
-            Button("Open Uber") {
-                if let dropoff { open(UberLink.trip(pickup: pickup ?? currentLocation, dropoff: dropoff)) }
+
+            if store.session == nil {
+                NavigationLink("Sign in to Uber") { SignInView() }
+            } else {
+                if let from = pickup ?? currentLocation, let dropoff {
+                    NavigationLink("See rides") { RidesView(pickup: from, dropoff: dropoff) }
+                } else {
+                    Text(dropoff == nil ? "Choose a destination" : "Waiting for location").foregroundStyle(.secondary)
+                }
+                Button("Trip status") { showTrip = true }
             }
-                .disabled(dropoff == nil)
-                .listRowBackground(Color.white.opacity(dropoff == nil ? 0.15 : 1).clipShape(Capsule()))
-                .foregroundStyle(dropoff == nil ? .gray : .black)
-                .frame(maxWidth: .infinity)
-            Button("Uber home / trip status") { open(URL(string: "https://m.uber.com/")!) }
+            Button("Open in browser") { Browser.open(pickup: pickup ?? currentLocation, dropoff: dropoff) }
                 .font(.footnote)
+            if store.session != nil { NavigationLink("Uber sign-in") { SignInView() }.font(.footnote) }
         }
         .navigationTitle("Ride")
+        .navigationDestination(isPresented: $showTrip) { StatusView() }
+        .onChange(of: pickup ?? currentLocation, initial: true) { _, place in Failures.shared.pickup = place }
+        .onChange(of: dropoff) { _, place in Failures.shared.dropoff = place }
         .onAppear { locator.refresh() }
     }
 
@@ -45,14 +53,5 @@ struct TripView: View {
                 Text(value).lineLimit(1)
             }
         }
-    }
-
-    /// watchOS has no web view; the sign-in sheet is the only way to show a web page.
-    /// The callback scheme never fires, so the page stays open until dismissed.
-    private func open(_ url: URL) {
-        let session = ASWebAuthenticationSession(url: url, callback: .customScheme("uberwatch")) { _, _ in }
-        session.prefersEphemeralWebBrowserSession = false
-        session.start()
-        self.session = session
     }
 }

@@ -4,7 +4,7 @@ import SwiftUI
 struct UberWatchApp: App {
     var body: some Scene {
         WindowGroup {
-            NavigationStack { TripView() }
+            NavigationStack { TripView() }.browserOffer()
         }
     }
 }
